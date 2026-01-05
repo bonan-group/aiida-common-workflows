@@ -27,6 +27,7 @@ class VaspCommonRelaxInputGenerator(CommonRelaxInputGenerator):
         'moderate': {'description': 'Possibly a good compromise for quick checks.'},
         'precise': {'description': 'Decent level of accuracy with some exceptions.'},
         'verification-PBE-v1': {'description': 'Used for the ACWF study on unaries and oxides.'},
+        'verification-PBE-v1-mp-like': {'description': 'Used for the ACWF study on unaries and oxides with Materials Project settings.'},
     }
 
     def __init__(self, *args, **kwargs):
@@ -56,7 +57,7 @@ class VaspCommonRelaxInputGenerator(CommonRelaxInputGenerator):
         spec.inputs['relax_type'].valid_type = ChoiceType(tuple(RelaxType))
         spec.inputs['electronic_type'].valid_type = ChoiceType((ElectronicType.METAL, ElectronicType.INSULATOR))
         spec.inputs['engines']['relax']['code'].valid_type = CodeType('vasp.vasp')
-        spec.inputs['protocol'].valid_type = ChoiceType(('fast', 'moderate', 'precise', 'verification-PBE-v1'))
+        spec.inputs['protocol'].valid_type = ChoiceType(('fast', 'moderate', 'precise', 'verification-PBE-v1', 'verification-PBE-v1-mp-like'))
 
     def _construct_builder(self, **kwargs) -> engine.ProcessBuilder:  # noqa: PLR0912,PLR0915
         """Construct a process builder based on the provided keyword arguments.
@@ -167,7 +168,7 @@ class VaspCommonRelaxInputGenerator(CommonRelaxInputGenerator):
         kpoints = plugins.DataFactory('core.array.kpoints')()
         kpoints.set_cell_from_structure(structure)
         if reference_workchain:
-            previous_kpoints = reference_workchain.inputs.kpoints
+            previous_kpoints = reference_workchain.inputs.vasp.kpoints
             kpoints.set_kpoints_mesh(
                 previous_kpoints.base.attributes.get('mesh'), previous_kpoints.base.attributes.get('offset')
             )
